@@ -21,12 +21,14 @@ export async function startMockGoogle({ redirectUri }) {
       mock.breakPkce = false;
       mock.deny = false;
       mock.offline = false;
+      mock.requests = 0;
       mock.tokenErrors.length = 0;
     },
   };
   mock.reset();
 
   const server = createServer(async (req, res) => {
+    mock.requests += 1;
     const url = new URL(req.url, issuer);
     const json = (status, body) => {
       res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));

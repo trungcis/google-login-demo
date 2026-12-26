@@ -1,6 +1,6 @@
 # google-login-demo
 
-Web app Node.js + Express đăng nhập bằng Google qua OpenID Connect (state, nonce, PKCE). Có trang đăng nhập, trang cá nhân và nút đăng xuất. Chỉ chấp nhận email đã được Google xác minh.
+Web app Node.js + Express đăng nhập bằng Google qua OpenID Connect (state, nonce, PKCE). Có trang chủ, trang cá nhân, nút đăng xuất, chính sách quyền riêng tư (`/privacy`) và điều khoản (`/terms`). Chỉ chấp nhận email đã được Google xác minh.
 
 ## 1. Tạo khóa Google
 
@@ -11,6 +11,10 @@ Web app Node.js + Express đăng nhập bằng Google qua OpenID Connect (state,
    - `http://localhost:3000/auth/google/callback`
    - `https://TEN-APP.onrender.com/auth/google/callback`
 5. Lưu lại Client ID và Client secret.
+6. Khi đã có địa chỉ Render, vào **Branding** và khai báo:
+   - Trang chủ: `https://TEN-APP.onrender.com/`
+   - Chính sách quyền riêng tư: `https://TEN-APP.onrender.com/privacy`
+   - Điều khoản: `https://TEN-APP.onrender.com/terms`
 
 ## 2. Biến môi trường
 
@@ -60,6 +64,10 @@ npm test
 ```
 
 Test dùng Google giả lập (`test/mock-google.js`), không cần mạng hay khóa thật. Ứng dụng chạy thật luôn kết nối tới Google thật.
+
+## Giữ chính sách đúng với code
+
+`/privacy` mô tả đúng dữ liệu app nhận và lưu. Khi đổi scope, dữ liệu trong phiên, thời hạn hay nơi lưu, hãy sửa `privacyPage` trong `src/views.js`. `test/pages.test.js` sẽ báo lỗi nếu scope hoặc các trường được lưu thay đổi.
 
 ## Giới hạn
 
