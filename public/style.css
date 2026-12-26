@@ -1,0 +1,60 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f3f5f8, #14171c);
+  --surface: light-dark(#fff, #1f242c);
+  --text: light-dark(#1b2129, #eef1f5);
+  --muted: light-dark(#566070, #a5afbd);
+  --border: light-dark(#cbd2dc, #465060);
+  --accent: light-dark(#1a5fd0, #8ab4f8);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--background);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.card {
+  width: 100%;
+  max-width: 26rem;
+  padding: 1.75rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+h1 { margin: 0 0 0.5rem; font-size: 1.5rem; line-height: 1.25; }
+p { margin: 0 0 1.5rem; color: var(--muted); }
+dl { margin: 1.25rem 0 1.5rem; }
+dt { color: var(--muted); font-size: 0.875rem; }
+dd { margin: 0 0 1rem; font-size: 1.125rem; overflow-wrap: anywhere; }
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover { border-color: var(--accent); }
+.button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.button-google { background: #fff; color: #1f1f1f; }
