@@ -3,12 +3,14 @@ import express from 'express';
 import session from 'express-session';
 import helmet from 'helmet';
 import { CALLBACK_PATH, EmailNotVerifiedError, ProviderUnavailableError, createOidc } from './oidc.js';
-import { loginPage, messagePage, profilePage } from './views.js';
+import { homePage, messagePage, privacyPage, profilePage, termsPage } from './views.js';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
 const MINUTE = 60 * 1000;
-const PENDING_LOGIN_AGE = 10 * MINUTE;
-const SESSION_AGE = 8 * 60 * MINUTE;
+// Các thời hạn này được công bố ở /privacy.
+export const PENDING_LOGIN_AGE = 10 * MINUTE;
+export const SESSION_AGE = 8 * 60 * MINUTE;
+export const SWEEP_INTERVAL = 10 * MINUTE;
 
 const regenerate = (req) =>
   new Promise((resolve, reject) => req.session.regenerate((error) => (error ? reject(error) : resolve())));
@@ -34,7 +36,7 @@ function describeFailure(error) {
   return [400, 'Đăng nhập không thành công', 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.'];
 }
 
-export function createApp(config, { testIssuer, logError = console.error } = {}) {
+export function createApp(config, { testIssuer, logError = console.error, store = new session.MemoryStore() } = {}) {
   const app = express();
   const oidc = createOidc(config, { testIssuer });
   const cookieName = config.isHttps ? '__Host-sid' : 'sid';
@@ -66,9 +68,17 @@ export function createApp(config, { testIssuer, logError = console.error } = {})
   app.get('/healthz', (req, res) => res.type('text').send('ok'));
   app.use(express.static(PUBLIC_DIR));
 
-  const store = new session.MemoryStore();
+  // Đặt trước session: hai trang này không đọc phiên và không tạo cookie.
+  const privacyHtml = privacyPage({
+    sessionHours: SESSION_AGE / (60 * MINUTE),
+    sweepMinutes: SWEEP_INTERVAL / MINUTE,
+    pendingLoginMinutes: PENDING_LOGIN_AGE / MINUTE,
+  });
+  app.get('/privacy', (req, res) => res.send(privacyHtml));
+  app.get('/terms', (req, res) => res.send(termsPage()));
+
   // MemoryStore chỉ xóa phiên hết hạn khi được đọc, nên quét định kỳ.
-  setInterval(() => store.all(() => {}), 10 * MINUTE).unref();
+  setInterval(() => store.all(() => {}), SWEEP_INTERVAL).unref();
 
   app.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -87,7 +97,7 @@ export function createApp(config, { testIssuer, logError = console.error } = {})
 
   app.get('/', (req, res) => {
     if (req.session.user) return res.redirect('/profile');
-    res.send(loginPage());
+    res.send(homePage());
   });
 
   app.get('/auth/google', async (req, res) => {
@@ -137,7 +147,7 @@ export function createApp(config, { testIssuer, logError = console.error } = {})
   });
 
   app.use((req, res) => {
-    res.status(404).send(messagePage('Không tìm thấy trang', 'Địa chỉ này không tồn tại.', { href: '/', label: 'Về trang chủ' }));
+    res.status(404).send(messagePage('Không tìm thấy trang', 'Địa chỉ này không tồn tại.'));
   });
 
   app.use((error, req, res, next) => {
